@@ -38,7 +38,7 @@ func Pad(msg []byte) ([]byte, error) {
 // It must be strict: the block must be exactly Size bytes, the last non-zero
 // byte must be 0x80, and every byte after it must be 0x00. Anything else
 // returns ErrBadPadding. The returned slice must not alias p.
-func Unpad(p []byte) ([]byte, error) {
+func Unpad(_ []byte) ([]byte, error) {
 	// TODO(you): implement the strict check described above (about 10 lines).
 	return nil, ErrNotImplemented
 }

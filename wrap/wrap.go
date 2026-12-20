@@ -12,11 +12,11 @@ const KeySize = 32
 var ErrNotImplemented = errors.New("wrap: not implemented")
 
 // Seal returns nonce || ciphertext || tag.
-func Seal(key, plaintext, aad []byte) ([]byte, error) {
+func Seal(_, _, _ []byte) ([]byte, error) {
 	return nil, ErrNotImplemented
 }
 
 // Open reverses Seal.
-func Open(key, sealed, aad []byte) ([]byte, error) {
+func Open(_, _, _ []byte) ([]byte, error) {
 	return nil, ErrNotImplemented
 }

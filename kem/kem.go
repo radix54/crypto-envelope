@@ -32,11 +32,11 @@ var ErrNotImplemented = errors.New("kem: not implemented")
 
 // Seal encrypts plaintext to the encapsulation key ek. aad is authenticated
 // but not encrypted; anon-fb passes the 51-byte envelope header.
-func Seal(ek, plaintext, aad []byte) (c0, ct []byte, err error) {
+func Seal(_, _, _ []byte) (c0, ct []byte, err error) {
 	return nil, nil, ErrNotImplemented
 }
 
 // Open decrypts with the decapsulation key held as its 64-byte seed.
-func Open(seed, c0, ct, aad []byte) ([]byte, error) {
+func Open(_, _, _, _ []byte) ([]byte, error) {
 	return nil, ErrNotImplemented
 }
