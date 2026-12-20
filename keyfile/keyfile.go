@@ -1,5 +1,5 @@
 // Package keyfile reads and writes the Evaluator's key file (D7): the 64-byte
-// ML-KEM-768 seed d || z, exactly as crypto/mlkem exports it. There is no
+// ML-KEM-1024 seed d || z, exactly as crypto/mlkem exports it. There is no
 // header and no passphrase. Whoever holds the file can decrypt the round, so
 // its only protection is the Evaluator's own storage (assumption A3).
 //
@@ -19,16 +19,16 @@ const Size = mlkem.SeedSize
 var ErrSize = errors.New("keyfile: wrong size")
 
 // Encode returns the key file contents for dk.
-func Encode(dk *mlkem.DecapsulationKey768) []byte {
+func Encode(dk *mlkem.DecapsulationKey1024) []byte {
 	return dk.Bytes()
 }
 
 // Decode parses a key file. It accepts exactly Size bytes and nothing else:
 // no trailing newline, no encoding, so a damaged or wrong file fails here
 // instead of producing a wrong key.
-func Decode(file []byte) (*mlkem.DecapsulationKey768, error) {
+func Decode(file []byte) (*mlkem.DecapsulationKey1024, error) {
 	if len(file) != Size {
 		return nil, ErrSize
 	}
-	return mlkem.NewDecapsulationKey768(file)
+	return mlkem.NewDecapsulationKey1024(file)
 }
