@@ -1,33 +1,34 @@
-// Package keyfile stores the Evaluator's sk_E seed in a file the Evaluator
-// downloads (D7): K = Argon2id(passphrase, salt), body = AES-256-GCM(K, seed),
-// with the file header as AAD. Argon2id comes from golang.org/x/crypto/argon2,
-// added when this package is written.
+// Package keyfile reads and writes the Evaluator's key file (D7): the 64-byte
+// ML-KEM-768 seed d || z, exactly as crypto/mlkem exports it. There is no
+// header and no passphrase. Whoever holds the file can decrypt the round, so
+// its only protection is the Evaluator's own storage (assumption A3).
+//
+// The file names no round. The caller matches it to a round by comparing the
+// fingerprint of dk.EncapsulationKey() with the round's (anon-fb D25).
 package keyfile
 
-import "errors"
+import (
+	"crypto/mlkem"
+	"errors"
+)
 
-// Params are the Argon2id cost parameters.
-type Params struct {
-	MemoryKiB uint32
-	Time      uint32
-	Threads   uint8
+// Size is the exact size of a key file.
+const Size = mlkem.SeedSize
+
+// ErrSize is returned for a file that is not exactly Size bytes.
+var ErrSize = errors.New("keyfile: wrong size")
+
+// Encode returns the key file contents for dk.
+func Encode(dk *mlkem.DecapsulationKey768) []byte {
+	return dk.Bytes()
 }
 
-// DefaultParams follows D16: m = 64 MiB, t = 3, p = 1.
-var DefaultParams = Params{MemoryKiB: 64 * 1024, Time: 3, Threads: 1}
-
-// SaltSize is the Argon2id salt size.
-const SaltSize = 16
-
-// ErrNotImplemented is returned by scaffolding that is not written yet.
-var ErrNotImplemented = errors.New("keyfile: not implemented")
-
-// Seal encrypts seed under passphrase and returns the file contents.
-func Seal(passphrase, seed, header []byte, p Params) ([]byte, error) {
-	return nil, ErrNotImplemented
-}
-
-// Open decrypts a key file and returns the seed.
-func Open(passphrase, file []byte) ([]byte, error) {
-	return nil, ErrNotImplemented
+// Decode parses a key file. It accepts exactly Size bytes and nothing else:
+// no trailing newline, no encoding, so a damaged or wrong file fails here
+// instead of producing a wrong key.
+func Decode(file []byte) (*mlkem.DecapsulationKey768, error) {
+	if len(file) != Size {
+		return nil, ErrSize
+	}
+	return mlkem.NewDecapsulationKey768(file)
 }

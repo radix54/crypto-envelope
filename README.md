@@ -2,10 +2,10 @@
 
 # crypto-envelope
 
-Padding, ML-KEM-768 + HKDF-SHA3-256 + AES-256-GCM sealing, AES-GCM key wrapping and the Argon2id key file.
+Padding, ML-KEM-768 + HKDF-SHA3-256 + AES-256-GCM sealing, AES-GCM key wrapping and the Evaluator key file.
 
 Part of the anonymous feedback system (anon-fb). See the architecture and
-crypto protocol spec for the design; decision numbers (D1-D20) refer to it.
+crypto protocol spec for the design; decision numbers (D1-D27) refer to it.
 
 
     ## Layout
@@ -13,9 +13,9 @@ crypto protocol spec for the design; decision numbers (D1-D20) refer to it.
     | Package | Contents |
     | --- | --- |
     | `pad` | ISO/IEC 7816-4 padding to 2048 bytes |
-    | `kem` | Per-item encryption to the Evaluator: ML-KEM-768, HKDF-SHA3-256, AES-256-GCM (D3, D10) |
+    | `kem` | Per-item encryption to the Evaluator: ML-KEM-768, HKDF-SHA3-256 over ss alone, AES-256-GCM (D3, D10, D26) |
     | `wrap` | AES-256-GCM wrapping of x_i under k_S and of k_eph under k_M |
-    | `keyfile` | The Evaluator's key file: Argon2id + AES-256-GCM over the sk_E seed (D7) |
+    | `keyfile` | The Evaluator's key file: the plain 64-byte sk_E seed, no passphrase (D7) |
 
 
 ## Development

@@ -1,10 +1,12 @@
-// Package kem encrypts one feedback item to the Evaluator (D3, D10):
+// Package kem encrypts one feedback item to the Evaluator (D3, D10, D26):
 //
-//	(ss, c0)      = ML-KEM-768.Encapsulate(ek)
-//	k_msg || nonce = HKDF-SHA3-256(ikm = ss, salt, info || H(ek) || c0), 44 bytes
-//	ct            = AES-256-GCM(k_msg, nonce, plaintext, aad)
+//	(ss, c0)       = ML-KEM-768.Encapsulate(ek)
+//	k_msg || nonce = HKDF-SHA3-256(ikm = ss, no salt, no info), 44 bytes
+//	ct             = AES-256-GCM(k_msg, nonce, plaintext, aad)
 //
-// Each k_msg protects exactly one message, so the nonce can come from HKDF.
+// The key depends on ss alone: ML-KEM already ties ss to c0 and to ek, and the
+// caller binds its context (the envelope header) through aad. Each k_msg
+// protects exactly one message, so the nonce can come from HKDF.
 package kem
 
 import (
@@ -28,20 +30,13 @@ const (
 // ErrNotImplemented is returned by scaffolding that is not written yet.
 var ErrNotImplemented = errors.New("kem: not implemented")
 
-// Params are the context bindings of one item. Salt is the round id, Info the
-// domain tag, AAD the envelope header.
-type Params struct {
-	Salt []byte
-	Info []byte
-	AAD  []byte
-}
-
-// Seal encrypts plaintext to the encapsulation key ek.
-func Seal(ek, plaintext []byte, p Params) (c0, ct []byte, err error) {
+// Seal encrypts plaintext to the encapsulation key ek. aad is authenticated
+// but not encrypted; anon-fb passes the 51-byte envelope header.
+func Seal(ek, plaintext, aad []byte) (c0, ct []byte, err error) {
 	return nil, nil, ErrNotImplemented
 }
 
 // Open decrypts with the decapsulation key held as its 64-byte seed.
-func Open(seed, c0, ct []byte, p Params) ([]byte, error) {
+func Open(seed, c0, ct, aad []byte) ([]byte, error) {
 	return nil, ErrNotImplemented
 }
