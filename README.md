@@ -2,21 +2,22 @@
 
 # crypto-envelope
 
-Padding, ML-KEM-768 + HKDF-SHA3-256 + AES-256-GCM sealing, AES-GCM key wrapping and the Evaluator key file.
+Padding, ML-KEM-1024 + HKDF-SHA3-256 + AES-256-GCM sealing, AES-GCM key wrapping and the Evaluator key file.
 
 Part of the anonymous feedback system (anon-fb). See the architecture and
 crypto protocol spec for the design; decision numbers (D1-D27) refer to it.
 
+## Layout
 
-    ## Layout
+| Package | Contents |
+| --- | --- |
+| `pad` | ISO/IEC 7816-4 padding to 2048 bytes |
+| `kem` | Per-item encryption to the Evaluator: ML-KEM-1024, HKDF-SHA3-256 over ss alone, AES-256-GCM (D3, D10, D26) |
+| `wrap` | AES-256-GCM wrapping of x_i under k_S, of k_eph under k_M and of staging records under k_eph |
+| `keyfile` | The Evaluator's key file: the plain 64-byte sk_E seed, no passphrase (D7) |
 
-    | Package | Contents |
-    | --- | --- |
-    | `pad` | ISO/IEC 7816-4 padding to 2048 bytes |
-    | `kem` | Per-item encryption to the Evaluator: ML-KEM-768, HKDF-SHA3-256 over ss alone, AES-256-GCM (D3, D10, D26) |
-    | `wrap` | AES-256-GCM wrapping of x_i under k_S and of k_eph under k_M |
-    | `keyfile` | The Evaluator's key file: the plain 64-byte sk_E seed, no passphrase (D7) |
-
+The known-answer vectors are in `testdata/`; its README says how they were
+computed.
 
 ## Development
 
