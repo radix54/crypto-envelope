@@ -25,17 +25,10 @@ func TestPadLayout(t *testing.T) {
 	}
 }
 
-func skipIfNotImplemented(t *testing.T) {
-	t.Helper()
-	if _, err := Unpad(make([]byte, Size)); errors.Is(err, ErrNotImplemented) {
-		t.Skip("Unpad is not written yet")
-	}
-}
-
 func TestUnpadRoundTrip(t *testing.T) {
-	skipIfNotImplemented(t)
-	for _, n := range []int{0, 1, 100, MaxMessage} {
-		msg := bytes.Repeat([]byte{'a'}, n)
+	messages := [][]byte{nil, {'a'}, {'a', marker, 0}, bytes.Repeat([]byte{'a'}, MaxMessage)}
+	for _, msg := range messages {
+		n := len(msg)
 		p, _ := Pad(msg)
 		got, err := Unpad(p)
 		if err != nil || !bytes.Equal(got, msg) {
@@ -49,7 +42,6 @@ func TestUnpadRoundTrip(t *testing.T) {
 }
 
 func TestUnpadRejects(t *testing.T) {
-	skipIfNotImplemented(t)
 	valid, _ := Pad([]byte("ok"))
 	trailing := bytes.Clone(valid)
 	trailing[Size-1] = 1

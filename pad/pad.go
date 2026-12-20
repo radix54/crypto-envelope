@@ -3,7 +3,10 @@
 // same length, so ciphertext sizes reveal nothing about the feedback.
 package pad
 
-import "errors"
+import (
+	"bytes"
+	"errors"
+)
 
 const (
 	// Size is the length of every padded message.
@@ -18,8 +21,6 @@ var (
 	ErrTooLong = errors.New("pad: message longer than 2047 bytes")
 	// ErrBadPadding means the input is not a valid padded block.
 	ErrBadPadding = errors.New("pad: invalid padding")
-	// ErrNotImplemented is returned by Unpad until it is written.
-	ErrNotImplemented = errors.New("pad: not implemented")
 )
 
 // Pad returns msg followed by 0x80 and zero bytes, 2048 bytes in total.
@@ -39,6 +40,18 @@ func Pad(msg []byte) ([]byte, error) {
 // byte must be 0x80, and every byte after it must be 0x00. Anything else
 // returns ErrBadPadding. The returned slice must not alias p.
 func Unpad(p []byte) ([]byte, error) {
-	// TODO(you): implement the strict check described above (about 10 lines).
-	return nil, ErrNotImplemented
+	if len(p) != Size {
+		return nil, ErrBadPadding
+	}
+	for i := len(p) - 1; i >= 0; i-- {
+		switch p[i] {
+		case 0:
+			continue
+		case marker:
+			return bytes.Clone(p[:i]), nil
+		default:
+			return nil, ErrBadPadding
+		}
+	}
+	return nil, ErrBadPadding
 }
